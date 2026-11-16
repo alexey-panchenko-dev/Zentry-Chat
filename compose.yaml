@@ -23,6 +23,12 @@ services:
     restart: unless-stopped
     environment:
       PORT: "8080"
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_ALLOW_INSECURE: ${SMTP_ALLOW_INSECURE:-false}
       PUSHER_APP_ID: ${PUSHER_APP_ID:-}
       PUSHER_KEY: ${PUSHER_KEY:-}
       PUSHER_SECRET: ${PUSHER_SECRET:-}
@@ -41,6 +47,14 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+  mailpit:
+    profiles: ["mailpit"]
+    image: axllent/mailpit:v1.33.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
 
   db:
     image: postgres:17-alpine

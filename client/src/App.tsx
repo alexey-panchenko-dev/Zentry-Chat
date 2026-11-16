@@ -1,3 +1,4 @@
+import { PasswordReset } from './PasswordReset'
 import { GroupCreate, GroupView } from './Groups'
 import type { Group } from './Groups'
 import { useDeliveryReceipts } from './useDeliveryReceipts'
@@ -67,6 +68,17 @@ export default function App() {
 function Auth() {
   const cache = useQueryClient()
   const [register, setRegister] = useState(false)
+  const [resetEmail, setResetEmail] = useState<string | null>(null)
+  const [resetSuccess, setResetSuccess] = useState(false)
+  function openPasswordReset() {
+    if (auth.isPending) return
+    const input = document.querySelector<HTMLInputElement>('.z-auth-form input[name="email"]')
+    if (!input?.checkValidity()) {
+      setValidation({ field: 'email', message: 'Введите почту в форме выше — на неё отправим код.' })
+      input?.focus(); return
+    }
+    setValidation(null); auth.reset(); setResetSuccess(false); setResetEmail(email.trim().toLowerCase())
+  }
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -102,9 +114,11 @@ function Auth() {
     }
     setValidation(null);auth.mutate()
   }
+  if (resetEmail !== null) return <section className="z-auth-card"><Brand/><PasswordReset email={resetEmail} onBack={() => setResetEmail(null)} onComplete={() => { setResetEmail(null); setRegister(false); setPassword(''); setValidation(null); auth.reset(); setResetSuccess(true) }}/></section>
   return <section className="z-auth-card">
     <Brand/><p className="z-eyebrow">БЛИЖЕ ДРУГ К ДРУГУ</p><h1>{register ? <>Твой круг.<br/>Твои разговоры.</> : <>С возвращением<br/>в Zently.</>}</h1>
     <p className="z-muted">{register ? 'Создай профиль и будь на связи.' : 'Войди, чтобы продолжить разговор.'}</p>
+    {resetSuccess && <p role="status">Пароль изменён. Все сеансы завершены. Войдите с новым паролем.</p>}
     <form noValidate className="z-auth-form" onSubmit={submitAuth}>
       {register && <label>Ник / @юзер<input name="name" aria-invalid={validation?.field==='name'} aria-describedby={validation?.field==='name'?'auth-validation':undefined} required maxLength={41} value={name} onChange={(e) => setName(e.target.value)} autoComplete="username" placeholder="Например, byliver" /></label>}
       {register&&<label>Дата рождения<input name="birth_date" required inputMode="numeric" autoComplete="bday" placeholder="ДД.ММ.ГГГГ" maxLength={10} value={birthDate} aria-invalid={validation?.field==='birth_date'} aria-describedby={validation?.field==='birth_date'?'auth-validation':undefined} onChange={event=>setBirthDate(maskBirthDate(event.target.value))}/></label>}
@@ -116,7 +130,8 @@ function Auth() {
       {register&&!registrationReady&&<p className="notice" role="status">{registrationHealth.isPending?'Проверяем доступность регистрации…':'Регистрация с датой рождения временно недоступна. Попробуйте позже.'}</p>}
       <button className="primary" disabled={auth.isPending||(register&&!registrationReady)}>{auth.isPending ? 'Подождите…' : register ? 'Создать аккаунт' : 'Войти'}<ArrowLeft className="z-arrow-forward" size={18}/></button>
     </form>
-    <button className="z-auth-switch" onClick={() => { setRegister(!register); setValidation(null); auth.reset() }}>{register ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Создать профиль'}</button>
+    <button type="button" className="z-auth-switch" disabled={auth.isPending} onClick={openPasswordReset}>Изменить пароль</button>
+    <button className="z-auth-switch" disabled={auth.isPending} onClick={() => { setRegister(!register); setValidation(null); auth.reset() }}>{register ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Создать профиль'}</button>
   </section>
 }
 

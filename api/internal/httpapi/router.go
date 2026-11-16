@@ -71,6 +71,9 @@ func newRouter(db *pgxpool.Pool, publishers ...realtime.Publisher) http.Handler 
 		mux.Handle(pattern, protectedChat)
 	}
 	authMux := http.NewServeMux()
+	authMux.HandleFunc("POST /api/auth/password-reset/request", h.requestPasswordReset)
+	authMux.HandleFunc("POST /api/auth/password-reset/verify", h.verifyPasswordReset)
+	authMux.HandleFunc("POST /api/auth/password-reset/complete", h.completePasswordReset)
 	authMux.HandleFunc("POST /api/auth/register", h.register)
 	authMux.HandleFunc("POST /api/auth/login", h.login)
 	authMux.HandleFunc("POST /api/auth/logout", h.logout)

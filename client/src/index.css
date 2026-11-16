@@ -12,3 +12,6 @@
   .secondary { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:bg-slate-800; }
   .notice { @apply rounded-xl border border-amber-800 bg-amber-950/40 px-4 py-3 text-sm text-amber-200; }
 }
+
+.z-reset-email { overflow-wrap: anywhere; font-weight: 600; }
+.z-auth-card > .z-auth-switch { display: block; width: 100%; text-align: center; }
